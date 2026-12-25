@@ -1,0 +1,5 @@
+--extra-index-url https://pypi.nvidia.com
+isaacsim[all,extscache]==5.1.0.0
+numpy==1.26.0
+scipy==1.15.3
+Pillow==11.3.0

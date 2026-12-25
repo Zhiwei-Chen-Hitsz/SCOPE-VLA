@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.usd binary
+# Preserve the exact bytes checked against the source manifests.
+real_to_sim/direct50/Y.json -text
+real_to_sim/direct50/mapper.py -text
+simulation/physics/*.py -text
+simulation/physics/X/contact.json -text

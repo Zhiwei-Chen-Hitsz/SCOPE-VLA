@@ -1,0 +1,24 @@
+# First release: only the named simulator files belong in Git.
+*
+!/real_to_sim/
+!/real_to_sim/direct50/
+!/simulation/
+!/simulation/assets/
+!/simulation/physics/
+!/simulation/physics/X/
+!/.gitattributes
+!/.gitignore
+!/FILES.md
+!/README.md
+!/real_to_sim/direct50/Y.json
+!/real_to_sim/direct50/mapper.py
+!/simulation/assets/PiperBall_anchor.usd
+!/simulation/check.py
+!/simulation/physics/X/contact.json
+!/simulation/physics/load.json
+!/simulation/physics/pad_physics.py
+!/simulation/physics/rigid_grip.py
+!/simulation/requirements.txt
+!/simulation/scene.py
+!/simulation/scene.sha256
+!/simulation/test_y.py
