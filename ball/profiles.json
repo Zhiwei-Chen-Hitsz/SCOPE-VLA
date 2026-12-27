@@ -1,0 +1,55 @@
+{
+  "default": "N",
+  "prompt": "Put the small ball on the green plate into the white bottle.",
+  "stats_sha256": "01db3016bc2652863e76985c37bab033c0ec3f0662335029beb31e81f8ed4dc6",
+  "models": {
+    "N": {
+      "original": "R20N",
+      "schedule": "dynamic",
+      "prefix": 7,
+      "remaining_threshold": 13,
+      "replan": null,
+      "tail": "loss_mask_only",
+      "loss_dims": 32,
+      "pad_noise": false,
+      "model_sha256": "6bfd17811f5d3b0c8536038bbe7f4e35b6f1c93fc5d8cba6db95823d72007415",
+      "source_sha256": "ad4635598c20a23d9eb23bb4b189846454f502f1585c12520e211c1588fe80b6"
+    },
+    "D-Fixed": {
+      "original": "R20D",
+      "schedule": "fixed",
+      "prefix": 8,
+      "remaining_threshold": null,
+      "replan": 10,
+      "tail": "repeat_last_in_episode",
+      "loss_dims": 32,
+      "pad_noise": false,
+      "model_sha256": "842c12a8a5d20086d3c392d72f2183a85e6bfcc674b131df6a407770aac9579d",
+      "source_sha256": "ff3c70af1ed42deffb43b1009b5384814b11279ea84872401135f440f9040637"
+    },
+    "L-7D": {
+      "original": "R20L",
+      "schedule": "dynamic",
+      "prefix": 7,
+      "remaining_threshold": 13,
+      "replan": null,
+      "tail": "loss_mask_only",
+      "loss_dims": 7,
+      "pad_noise": false,
+      "model_sha256": "682bce8c29ffb9b81a57ef567fb73423e9c9350af746f53e507f7c1e2065ab43",
+      "source_sha256": "c7355db3fd1626ad90dfafb1d284283f956c7641beb19c44a8e3913b1989499e"
+    },
+    "R20All-Ref": {
+      "original": "R20All",
+      "schedule": "fixed",
+      "prefix": 8,
+      "remaining_threshold": null,
+      "replan": 10,
+      "tail": "repeat_last_in_episode",
+      "loss_dims": 32,
+      "pad_noise": true,
+      "model_sha256": "4341e5a1df2b7215b83bf9d60756fbd8d985d9849ff56acba866bd755391426b",
+      "source_sha256": "ea87753a6508f0208d376d67e948ce3b9001e4cdb6f878f0c7fdd0917a9b1dac"
+    }
+  }
+}

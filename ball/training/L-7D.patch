@@ -1,0 +1,8 @@
+--- a/fk.py
++++ b/fk.py
+@@ -31,4 +31,4 @@
+ def losses(x,t,v,u,a,lo,hi):
+  def decode(z):return (z[...,:7]+1)*.5*(hi-lo+1e-6)+lo
+  diff=points(decode(x-t*v))-points(decode(a))
+- return j.mean((v-u)**2,-1),j.mean(j.sum((diff/.01)**2,-1),-1)
++ return j.mean((v[...,:7]-u[...,:7])**2,-1),j.mean(j.sum((diff/.01)**2,-1),-1)

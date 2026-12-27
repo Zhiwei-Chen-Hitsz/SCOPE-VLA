@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd "$(dirname "$(realpath "$0")")"
+root=$PWD
+if [[ -f .env ]]; then source .env; fi
+P=${BALL_PYTHON:-python3}
+name=${2:-N}
+case "$name" in N|D-Fixed|L-7D|R20All-Ref) ;; *) exit 2 ;; esac
+dataset=${BALL_DATASET:-"$root/data/baseline"}
+case "${1:-}" in
+    convert)
+        exec "$P" -B preprocess/convert.py --input "${BALL_RAW:-$root/data/raw/baseline}" --output "$dataset" "${@:3}" ;;
+    prepare|train) ;;
+    *) echo 'bash train.sh convert|prepare|train [N|D-Fixed|L-7D|R20All-Ref]' >&2; exit 2 ;;
+esac
+if [[ -f data.sha256 ]]; then (cd "$dataset" && sha256sum -c --quiet "$root/data.sha256"); fi
+mkdir -p work
+run=$(mktemp -d "$root/work/$name.XXXXXXXX")
+"$P" -B training/materialize.py "$name" "$run/src"
+cd "$run/src"
+export PYTHONPATH="$PWD" PYTHONDONTWRITEBYTECODE=1 PI05_BATCH_SIZE=256 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+export SIM_RUN="$name" SIM_LAMBDA=0 SIM_STATS="$PWD/assets/pi05_piper_plate_stacking/local/lerobot48/norm_stats.json"
+entry=experiment_train_masked_guarded_20261212.py
+args=(--dataset-root "$dataset" --repo-id local/lerobot48 --assets-base-dir "$PWD/assets")
+echo "Run directory $PWD"
+"$P" "$entry" prepare "${args[@]}" | tee prepare.log
+expected=$("$P" -c 'import json,sys;print(json.load(open(sys.argv[1]))["stats_sha256"])' "$root/profiles.json")
+echo "$expected  $SIM_STATS" | sha256sum -c -
+sha256sum -c --quiet source.sha256
+if [[ $1 == prepare ]]; then exit; fi
+base=${BALL_BASE:?set BALL_BASE to the base pi05 params directory}
+if [[ -f "$root/base.sha256" ]]; then (cd "$base" && sha256sum -c --quiet "$root/base.sha256"); fi
+nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | awk '$1>500{exit 1} END{if(NR!=8)exit 1}'
+save=1096
+if [[ $name == R20All-Ref ]]; then save=548; fi
+"$P" -u "$entry" train "${args[@]}" --exp-name "$name" --seed 20261216 \
+  --checkpoint-base-dir "${BALL_OUTPUT:-$root/work}/$(basename "$run")/ckpt" \
+  --weight-loader.params-path "$base" --num-workers 8 --fsdp-devices 8 --no-wandb-enabled \
+  --lr-schedule.peak-lr 2.5e-5 --lr-schedule.decay-lr 2.5e-6 --lr-schedule.warmup-steps 109 \
+  --lr-schedule.decay-steps 1096 --log-interval 1 --save-interval "$save" 2>&1 | tee train.log
