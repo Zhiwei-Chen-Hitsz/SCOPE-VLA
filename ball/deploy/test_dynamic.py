@@ -9,7 +9,7 @@ from client import Cancelled, Stop, guarded
 from test_control import Robot, Mock
 from devices import Arm
 from wire import MODELS, greeting
-from oli_scheduler import OliRTCChunkScheduler
+from rtc_scheduler import RTCChunkScheduler
 
 
 class Link(Mock):
@@ -56,7 +56,7 @@ class Dynamic(unittest.TestCase):
         self.assertFalse(self.robot.sent)
 
     def test_late(self):
-        b = OliRTCChunkScheduler(13, 7)
+        b = RTCChunkScheduler(13, 7)
         a = np.zeros((20, 7), "<f4")
         b.commit_inference_result(b.prepare_inference_request(True), a, a, 0)
         for _ in range(7):

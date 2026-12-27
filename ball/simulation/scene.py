@@ -18,6 +18,42 @@ POSITIONS = {
 }
 
 
+def load_cases(path=ROOT / "simulation/cases.jsonl"):
+    import numpy as np
+
+    cases = {}
+    for line in path.read_text(encoding="utf8").splitlines():
+        item = json.loads(line)
+        key = item["id"]
+        if key in cases:
+            raise ValueError(f"Duplicate Y case {key}")
+        for name, shape in (("positions", (3, 3)), ("q", (7,))):
+            values = np.asarray(item[name], dtype=float)
+            if values.shape != shape or not np.isfinite(values).all():
+                raise ValueError(f"Invalid {name} in {key}")
+        cases[key] = item
+    if set(cases) != {f"E{i:02d}" for i in range(50)}:
+        raise ValueError("Expected Y cases E00 through E49")
+    return cases
+
+
+def reset_case(world, arm, bodies, mapping, case):
+    import numpy as np
+    from physics import rigid_grip
+
+    target = mapping.to_sim(np.asarray(case["q"], dtype=float))
+    arm.set_joint_positions(target[None].astype("f"))
+    arm.set_joint_velocities(np.zeros((1, 9), "f"))
+    for name, xyz in zip(("Ball", "Bottle", "Plate"), case["positions"], strict=True):
+        body = bodies[name]
+        body.set_world_poses(np.array([xyz], "f"), np.array([[1, 0, 0, 0]], "f"))
+        if name != "Plate":
+            body.set_velocities(np.zeros((1, 6), "f"))
+    for _ in range(120):
+        arm.set_joint_position_targets(rigid_grip.drive(target)[None].astype("f"))
+        world.step(render=False)
+
+
 def camera_pose(calibration, wrist):
     import numpy as np
     from scipy.spatial.transform import Rotation
@@ -59,8 +95,7 @@ def configure(stage, cfg):
         PhysxSchema.PhysxContactReportAPI.Apply(prim).CreateThresholdAttr(0)
     UsdPhysics.RigidBodyAPI.Get(stage, "/World/Plate").CreateKinematicEnabledAttr(True)
     rigid_grip.attach(stage, PhysxSchema, UsdPhysics)
-    # The original contact helper checks this historical variant directory name.
-    pad_physics.setup(stage, PhysxSchema, UsdPhysics, PHYSICS / "X")
+    pad_physics.setup(stage, PhysxSchema, UsdPhysics, PHYSICS / "Y")
 
 
 def build(cfg):
@@ -129,6 +164,7 @@ def render_pair(world):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--case", metavar="E00..E49", help="reset to a fixed Y start")
     parser.add_argument("--preview", type=Path, help="save a new side-by-side PNG")
     args = parser.parse_args()
     if args.preview and (args.preview.exists() or args.preview.suffix.lower() != ".png"):
@@ -138,6 +174,9 @@ def main():
     if not __debug__:
         parser.error("The pinned PhysX helpers require assertions. Disable Python optimization.")
     cfg = verify()
+    cases = load_cases()
+    if args.case is not None and args.case not in cases:
+        parser.error("Expected a case ID from E00 to E49")
     sys.path.insert(0, str((ROOT / MAPPING).parent))
     sys.argv = sys.argv[:1]
     from isaacsim import SimulationApp
@@ -148,9 +187,13 @@ def main():
 
         world, arm, bodies, mapping = build(cfg)
         start = world.current_time_step_index
-        for _ in range(24):
-            world.step(render=False)
-        if world.current_time_step_index - start != 24:
+        steps = 120 if args.case else 24
+        if args.case:
+            reset_case(world, arm, bodies, mapping, cases[args.case])
+        else:
+            for _ in range(steps):
+                world.step(render=False)
+        if world.current_time_step_index - start != steps:
             raise RuntimeError("Physics clock mismatch")
         measured = mapping.to_real(arm.get_joint_positions()[0], actual=True)
         xyz = bodies["Ball"].get_world_poses()[0][0]
@@ -160,7 +203,7 @@ def main():
             from PIL import Image
             with args.preview.open("xb") as output:
                 Image.fromarray(image).save(output, format="PNG")
-        print(f"Y READY | steps=24 | views=2x640x480 | ball_z_m={xyz[2]:.6f} "
+        print(f"Y READY | case={args.case or 'preview'} | steps={steps} | views=2x640x480 | ball_z_m={xyz[2]:.6f} "
               f"| measured_dofs={measured.size}", flush=True)
     except Exception:
         traceback.print_exc()

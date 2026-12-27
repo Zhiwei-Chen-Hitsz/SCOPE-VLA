@@ -1,0 +1,123 @@
+{
+  "quality_schema_version": 1,
+  "status": "PASS",
+  "recommended_for_conversion": true,
+  "action_source": "follower_feedback_current",
+  "action_lead_sec": 0.0,
+  "action_lead_frames": 0,
+  "action_lead_median_sec": 0.0,
+  "action_lead_p95_error_sec": 0.0,
+  "robot": {
+    "sample_count": 707,
+    "sampling_hz": 29.902668937489775,
+    "finite_sample_count": 707,
+    "invalid_feedback_samples_discarded": 0
+  },
+  "cameras": {
+    "wrist": {
+      "path": "video/cam_wrist.mp4",
+      "opened": true,
+      "first_frame_readable": true,
+      "frame_count": 708,
+      "fps": 30.0,
+      "width": 640,
+      "height": 480,
+      "timestamp_count": 708,
+      "header_timestamp_count": 708,
+      "timestamp_hz": 29.911676812628453,
+      "timestamp_max_gap_sec": 0.03622102737426758,
+      "timestamp_monotonic": true,
+      "alignment_timestamp_source": "sdk_system_ros_header",
+      "timestamp_fallback_count": 0,
+      "receipt_timestamp_count": 708,
+      "sync_error_abs_p95_sec": 0.01785900592803955
+    },
+    "third": {
+      "path": "video/cam_third.mp4",
+      "opened": true,
+      "first_frame_readable": true,
+      "frame_count": 707,
+      "fps": 30.0,
+      "width": 640,
+      "height": 480,
+      "timestamp_count": 707,
+      "header_timestamp_count": 707,
+      "timestamp_hz": 29.909889736231897,
+      "timestamp_max_gap_sec": 0.03613996505737305,
+      "timestamp_monotonic": true,
+      "alignment_timestamp_source": "sdk_system_ros_header",
+      "timestamp_fallback_count": 0,
+      "receipt_timestamp_count": 707,
+      "sync_error_abs_p95_sec": 0.01276693344116211
+    }
+  },
+  "training_masks": {
+    "idle_horizon_frames": 16,
+    "idle_fraction": 0.1430635838150289,
+    "valid_sample_count": 593,
+    "valid_sample_fraction": 0.8387553041018387
+  },
+  "fatal_issues": [],
+  "warnings": [],
+  "action_alignment": "current_feedback_zero_offset",
+  "physical_gate": {
+    "arm1_lead_max_ms": 0.0,
+    "arm1_gripper_min_mm": 0.3000000142492354,
+    "arm1_gripper_max_mm": 83.40000361204147,
+    "arm1_peak_speed_rad_s": [
+      0.5660555840326785,
+      1.3544208225710312,
+      2.136356050069541,
+      0.6993073823583174,
+      1.776207818733807,
+      0.850703787022152
+    ],
+    "arm1_joint_range_rad": 2.437212598975748,
+    "arm1_gripper_range_m": 0.08310000359779224,
+    "third_sync_p95_ms": 12.76693344116211,
+    "wrist_sync_p95_ms": 17.859005928039547
+  },
+  "physical_fatal_issues": [],
+  "physical_limits": {
+    "joint_angle_limits_rad": [
+      [
+        -2.617994,
+        2.617994
+      ],
+      [
+        0.0,
+        3.141593
+      ],
+      [
+        -2.96706,
+        0.0
+      ],
+      [
+        -1.74533,
+        1.74533
+      ],
+      [
+        -1.22173,
+        1.22173
+      ],
+      [
+        -1.7453292519943295,
+        1.7453292519943295
+      ]
+    ],
+    "joint_feedback_tolerance_rad": 0.02,
+    "joint_speed_limits_rad_s": [
+      3.2986722862692828,
+      3.57356164345839,
+      3.2986722862692828,
+      4.123340357836604,
+      4.123340357836604,
+      4.123340357836604
+    ],
+    "gripper_range_mm": [
+      0.0,
+      100.0
+    ],
+    "gripper_feedback_tolerance_mm": 2.0
+  }
+}

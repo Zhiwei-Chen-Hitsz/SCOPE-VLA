@@ -10,7 +10,11 @@ case "$name" in N|D-Fixed|L-7D|R20All-Ref) ;; *) exit 2 ;; esac
 dataset=${BALL_DATASET:-"$root/data/baseline"}
 case "${1:-}" in
     convert)
-        exec "$P" -B preprocess/convert.py --input "${BALL_RAW:-$root/data/raw/baseline}" --output "$dataset" "${@:3}" ;;
+        if [[ -z ${BALL_RAW:-} ]]; then
+            "$P" -B data/verify.py
+            BALL_RAW="$root/data/raw/2026-12-10"
+        fi
+        exec "$P" -B preprocess/convert.py --input "$BALL_RAW" --output "$dataset" "${@:3}" ;;
     prepare|train) ;;
     *) echo 'bash train.sh convert|prepare|train [N|D-Fixed|L-7D|R20All-Ref]' >&2; exit 2 ;;
 esac
@@ -20,9 +24,9 @@ run=$(mktemp -d "$root/work/$name.XXXXXXXX")
 "$P" -B training/materialize.py "$name" "$run/src"
 cd "$run/src"
 export PYTHONPATH="$PWD" PYTHONDONTWRITEBYTECODE=1 PI05_BATCH_SIZE=256 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-export SIM_RUN="$name" SIM_LAMBDA=0 SIM_STATS="$PWD/assets/pi05_piper_plate_stacking/local/lerobot48/norm_stats.json"
-entry=experiment_train_masked_guarded_20261212.py
-args=(--dataset-root "$dataset" --repo-id local/lerobot48 --assets-base-dir "$PWD/assets")
+export SIM_RUN="$name" SIM_LAMBDA=0 SIM_STATS="$PWD/assets/pi05_ball/local/ball/norm_stats.json"
+entry=train_ball.py
+args=(--dataset-root "$dataset" --repo-id local/ball --assets-base-dir "$PWD/assets")
 echo "Run directory $PWD"
 "$P" "$entry" prepare "${args[@]}" | tee prepare.log
 expected=$("$P" -c 'import json,sys;print(json.load(open(sys.argv[1]))["stats_sha256"])' "$root/profiles.json")

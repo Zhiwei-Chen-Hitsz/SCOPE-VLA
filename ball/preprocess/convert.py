@@ -1,9 +1,7 @@
-# Experimental timing variants: accepts current/future actions and declared camera offsets.
 #!/usr/bin/env python3
 """Piper single arm -> LeRobot v2.1. Raw inputs are never modified.
 
-Uses a LeRobot writer with CODEBASE_VERSION v2.1 (the existing
-fanqie_lerobot21 environment is validated; official v0.3.3 also uses v2.1).
+Uses a LeRobot writer with CODEBASE_VERSION v2.1.
 State/action: six absolute joint angles (rad), gripper opening (m).
 Action is the recorded future follower feedback, NOT a master command.
 Keep the timeline intact; training masks select starting points, not rows.
@@ -38,6 +36,13 @@ def nearest(reference, samples):
     return np.where(abs(samples[right] - reference) < abs(samples[left] - reference), right, left)
 
 
+def source_tables(path):
+    """Keep camera files at the episode root. Never shift the aligned table twice."""
+    if (path / "aligned").is_dir():
+        return "aligned/merged.hdf5", "aligned/quality_report.json"
+    return "robot/merged.hdf5", "quality_report.json"
+
+
 def discover(roots):
     found = set()
     for root in roots:
@@ -53,10 +58,11 @@ def discover(roots):
 def read_episode(path, fps, clip_gripper=False, extra_action_lead_frames=1):
     if not (path / ".complete").is_file():
         raise ValueError("missing .complete; episode may still be recording")
-    report = json.loads((path / "quality_report.json").read_text())
+    merged, quality = source_tables(path)
+    report = json.loads((path / quality).read_text())
     if report.get("status") != "PASS" or report.get("recommended_for_conversion") is not True:
         raise ValueError("quality report does not recommend conversion (PASS required)")
-    with h5py.File(path / "robot/merged.hdf5", "r") as f:
+    with h5py.File(path / merged, "r") as f:
         if "arm2" in f:
             raise ValueError("dual-arm file; refusing to silently discard arm2")
         state = np.column_stack((f["arm1/state/joints"][:], f["arm1/state/gripper/value"][:])).astype(np.float32)
@@ -161,7 +167,7 @@ def load_writer():
             raise
         from lerobot.datasets import lerobot_dataset
     if lerobot_dataset.CODEBASE_VERSION != "v2.1":
-        raise RuntimeError(f"Writer format is {lerobot_dataset.CODEBASE_VERSION}; v2.1 required. Activate fanqie_lerobot21.")
+        raise RuntimeError(f"Writer format is {lerobot_dataset.CODEBASE_VERSION}; v2.1 required.")
     print(f"LeRobot package {version('lerobot')}; dataset format {lerobot_dataset.CODEBASE_VERSION}")
     if shutil.which("ffmpeg") is None:
         raise RuntimeError("ffmpeg required")
@@ -232,7 +238,7 @@ def statistics(arr):
 
 def source_hashes(path):
     result = {}
-    for relative in ("robot/merged.hdf5", "quality_report.json", "video/cam_third.mp4", "video/cam_wrist.mp4"):
+    for relative in (*source_tables(path), "video/cam_third.mp4", "video/cam_wrist.mp4"):
         digest = hashlib.sha256()
         with (path / relative).open("rb") as file:
             for block in iter(lambda: file.read(1024*1024), b""):
@@ -386,10 +392,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input", type=Path, action="append", required=True)
     p.add_argument("--output", type=Path, required=True, help="New directory; existing outputs are never overwritten")
-    p.add_argument("--repo-id", default="local/lerobot48")
+    p.add_argument("--repo-id", default="local/ball")
     p.add_argument("--task", default="Put the small ball on the green plate into the white bottle.", help="Actual instruction; technical PASS does not certify task success")
     p.add_argument("--fps", type=int, default=30)
-    p.add_argument("--dry-run", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--verify-existing", action="store_true",
+                      help="Compare every episode to the existing dataset without writing files")
     p.set_defaults(skip_invalid=False, clip_gripper=False)
     p.add_argument("--extra-action-lead-frames", type=int, default=1, choices=[1], help="Shift zero-lead follower feedback one source row into the future")
     args = p.parse_args()
@@ -417,6 +426,9 @@ def main():
         print("Dry run completed; no output written")
         return
     output = args.output.expanduser().resolve()
+    if args.verify_existing:
+        print(json.dumps(validate_output(output, episodes, args.fps)))
+        return
     if output.exists():
         raise FileExistsError(f"Choose a new output; existing path protected: {output}")
     Writer = load_writer()

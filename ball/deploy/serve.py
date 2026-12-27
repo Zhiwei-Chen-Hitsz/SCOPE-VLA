@@ -24,7 +24,8 @@ def validate(model):
         return hashlib.sha256(path.read_bytes()).hexdigest()
     if digest(ckpt/"model.sha256") != MODELS[model]["model_sha256"]:
         raise RuntimeError("wrong checkpoint manifest")
-    if digest(ckpt/"assets/local/lerobot48/norm_stats.json") != SETTINGS["stats_sha256"]:
+    stats, = (ckpt / "assets").rglob("norm_stats.json")
+    if digest(stats) != SETTINGS["stats_sha256"]:
         raise RuntimeError("wrong action normalization")
     print("VERIFIED", model, ckpt, flush=True)
     return factory, ckpt

@@ -1,5 +1,5 @@
---- a/experiment_train_masked_guarded_20261212.py
-+++ b/experiment_train_masked_guarded_20261212.py
+--- a/train_ball.py
++++ b/train_ball.py
 @@ -63,7 +63,7 @@
      assert np.array_equal(indices,np.arange(35122)) and BATCH==256 and EPOCHS==8
      np.save('used.npy',indices)

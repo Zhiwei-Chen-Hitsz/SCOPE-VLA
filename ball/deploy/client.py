@@ -16,7 +16,7 @@ import numpy as np
 from wire import GPU, PORT, HEADER, MODELS, greeting, readn, verify_chunk
 from devices import hardware, Cameras
 from wire import numbers
-from oli_scheduler import OliRTCChunkScheduler
+from rtc_scheduler import RTCChunkScheduler
 
 HERE = Path(__file__).resolve().parent
 DT = 1/30
@@ -296,7 +296,7 @@ def playback(arm, cam, net, stop, log, live, seconds, handoff="wait"):
 
 def dynamic_playback(arm, cam, net, stop, log, live, seconds):
     """Run the same 13-remaining/7-prefix scheduler as Y, one CAN writer."""
-    buf = OliRTCChunkScheduler(13, 7)
+    buf = RTCChunkScheduler(13, 7)
     sent = sequence = dropped = 0
     ticket = start = None
     due = time.monotonic()

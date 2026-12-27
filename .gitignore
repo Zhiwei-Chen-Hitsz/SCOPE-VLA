@@ -1,4 +1,4 @@
-# Default deny. Only Ball source, fixed Y assets and documentation belong in Git.
+# Allow only the Ball project, audited demonstrations and Y assets.
 *
 !/.gitattributes
 !/.gitignore
@@ -34,6 +34,26 @@
 !/ball/simulation/assets/PiperBall_anchor.usd
 !/ball/simulation/physics/
 !/ball/simulation/physics/*.py
-!/ball/simulation/physics/X/
-!/ball/simulation/physics/X/contact.json
+!/ball/simulation/physics/Y/
+!/ball/simulation/physics/Y/contact.json
 !/ball/simulation/physics/load.json
+!/ball/simulation/cases.jsonl
+!/ball/simulation/Y.png
+!/ball/data/
+!/ball/data/README.md
+!/ball/data/manifest.json
+!/ball/data/verify.py
+!/ball/data/raw/
+!/ball/data/raw/2026-12-10/
+!/ball/data/raw/2026-12-10/*/
+!/ball/data/raw/2026-12-10/*/robot/
+!/ball/data/raw/2026-12-10/*/video/
+!/ball/data/raw/2026-12-10/*/aligned/
+!/ball/data/raw/2026-12-10/*/.complete
+!/ball/data/raw/2026-12-10/*/quality_report.json
+!/ball/data/raw/2026-12-10/*/robot/merged.hdf5
+!/ball/data/raw/2026-12-10/*/robot/merged_raw.hdf5
+!/ball/data/raw/2026-12-10/*/video/cam_third.mp4
+!/ball/data/raw/2026-12-10/*/video/cam_wrist.mp4
+!/ball/data/raw/2026-12-10/*/aligned/merged.hdf5
+!/ball/data/raw/2026-12-10/*/aligned/quality_report.json

@@ -1,8 +1,13 @@
 * text=auto eol=lf
 *.usd binary
+*.png binary
 # Preserve the exact bytes checked against the source manifests.
 ball/real_to_sim/direct50/Y.json -text
 ball/real_to_sim/direct50/mapper.py -text
 ball/simulation/physics/*.py -text
-ball/simulation/physics/X/contact.json -text
+ball/simulation/physics/Y/contact.json -text
 ball/training/*.patch -text whitespace=-blank-at-eol
+ball/data/raw/** -text
+*.hdf5 binary
+*.mp4 binary
+ball/simulation/cases.jsonl -text

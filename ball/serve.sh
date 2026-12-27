@@ -12,7 +12,8 @@ mkdir -p work
 exec 9>work/service.lock
 flock -n 9 || { echo "Ball service already running" >&2; exit 1; }
 python3 -B deploy/weight_lru.py list
-export BALL_SOURCE="$PWD/work/service-$name"
+revision=$(python3 -B -c 'import json,sys;print(json.load(open("profiles.json"))["models"][sys.argv[1]]["source_sha256"])' "$name")
+export BALL_SOURCE="$PWD/work/service-$name-$revision"
 if [[ ! -d $BALL_SOURCE ]]; then
     temp=$(mktemp -d work/build.XXXXXXXX)
     python3 -B training/materialize.py "$name" "$temp/src"

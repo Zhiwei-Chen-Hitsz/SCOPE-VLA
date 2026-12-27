@@ -359,13 +359,13 @@ class LeRobotPiperDataConfig(DataConfigFactory):
         )
 _CONFIGS = [
     TrainConfig(
-        name="pi05_piper_plate_stacking",
+        name="pi05_ball",
         # Use full FP32 computation for numerical stability in this training run.
         model=pi0_config.Pi0Config(
             pi05=True, action_horizon=20, dtype="float32",
         ),
         data=LeRobotPiperDataConfig(
-            repo_id="local/lerobot48",
+            repo_id="local/ball",
             dataset_root="data/baseline",
             base_config=DataConfig(prompt_from_task=True),
             default_prompt="Put the small ball on the green plate into the white bottle.",

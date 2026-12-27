@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from check import MAPPING, ROOT, verify
-from scene import camera_pose
+from scene import camera_pose, load_cases
 
 sys.path.insert(0, str((ROOT / MAPPING).parent))
 from mapper import PiperMap
@@ -55,6 +55,20 @@ class SceneTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.mapping.to_real(sim)
         np.testing.assert_allclose(self.mapping.to_real(sim, actual=True), real)
+
+    def test_case_poses(self):
+        for case in load_cases().values():
+            q = np.asarray(case["q"])
+            np.testing.assert_allclose(self.mapping.to_real(self.mapping.to_sim(q)), q, atol=1e-9)
+
+    def test_invalid_case_list(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "cases.jsonl"
+            line = (ROOT / "simulation/cases.jsonl").read_text().splitlines()[0]
+            for invalid in (line, line + "\n" + line, line.replace('"q": [', '"q": [NaN,')):
+                path.write_text(invalid)
+                with self.assertRaises(ValueError):
+                    load_cases(path)
 
     def test_input_checks(self):
         for bad in ([0]*6, [0]*9, [0]*6+[42.1], [0]*6+[-0.001], [np.nan]*7):

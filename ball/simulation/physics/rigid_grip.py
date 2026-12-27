@@ -1,6 +1,6 @@
-"""H: one independent displacement, one rigid PhysX gear, distributed finger drives."""
+"""Y gripper: one independent displacement, one rigid PhysX gear, distributed finger drives."""
 import numpy as np
-def attach(stage,X,U):
+def attach(stage,physx,U):
     fingers=[]
     for name in ['gripper_joint1','gripper_joint2']:
         p,=[x for x in stage.Traverse() if x.GetName()==name and x.IsA(U.PrismaticJoint)]
@@ -10,7 +10,7 @@ def attach(stage,X,U):
     left,right=fingers
     # The PhysX mimic relation is q_right + gearing*q_left + offset = 0.
     # Only the follower gets this API. Overwrite dormant URDF fields explicitly.
-    gear=X.PhysxMimicJointAPI.Apply(right,'rotZ')
+    gear=physx.PhysxMimicJointAPI.Apply(right,'rotZ')
     gear.GetReferenceJointRel().SetTargets([left.GetPath()])
     gear.GetReferenceJointAxisAttr().Set('rotZ')
     gear.GetGearingAttr().Set(1.0)
