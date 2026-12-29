@@ -4,9 +4,9 @@ umask 077
 ulimit -c 0
 cd "$(dirname "$(realpath "$0")")"
 if [[ -f .env ]]; then source .env; fi
-name=N
-if [[ $# -gt 0 && $1 != -* ]]; then name=$1; shift; fi
-case "$name" in N|D-Fixed|L-7D|R20All-Ref) ;; *) echo "unknown Ball profile" >&2; exit 2 ;; esac
+profile=()
+if [[ $# -gt 0 && $1 != -* ]]; then profile=("$1"); shift; fi
+name=$(python3 -B deploy/ball_profiles.py "${profile[@]}")
 export PYTHONDONTWRITEBYTECODE=1 XLA_PYTHON_CLIENT_PREALLOCATE=false OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 mkdir -p work
 exec 9>work/service.lock

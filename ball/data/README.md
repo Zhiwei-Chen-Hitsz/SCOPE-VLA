@@ -1,6 +1,6 @@
 # Ball 真机演示
 
-这批数据来自 2026 年 12 月 10 日的 50 条真机采集，编号 0–49。N、D-Fixed、L-7D、R20All-Ref 共用相同的输入。任务是把绿盘上的小球放进白瓶。仿真起点另见 [Y 场景](../simulation/README.md)，两种编号没有逐条配对关系。
+这批数据来自 2026 年 12 月 10 日的 50 条真机采集，编号 0–49。两套首选 R20All-Ref、D-Fixed 与对照 N、L-7D 共用相同的输入。任务是把绿盘上的小球放进白瓶。仿真起点另见 [Y 场景](../simulation/README.md)，两种编号没有逐条配对关系。
 
 ## 从采集到训练
 
@@ -33,12 +33,11 @@
 
 ```bash
 python3 -B data/verify.py
-bash train.sh convert N --dry-run
-bash train.sh convert N
-bash train.sh convert N --verify-existing
-bash train.sh prepare N
+bash train.sh convert --dry-run
+bash train.sh convert
+bash train.sh convert --verify-existing
 ```
 
 - `convert` 默认校验全部 400 个文件，随后写入新目录 `data/baseline`。若已生成数据集，跳过第三条命令。已有目录不会被覆盖。
 - `--verify-existing` 只读比对现有 LeRobot 数据集。逐行检查七维状态与动作、源行号、时间戳、掩码和相机帧索引，解码全部输出视频并抽查首、中、尾画面。可通过 `BALL_DATASET` 指定已有目录。
-- `prepare` 重算起点和归一化统计，核对 [profiles.json](../profiles.json) 的摘要。该步骤不启动模型训练。
+- 数据只需转换一次。随后按所选模型执行 `bash train.sh prepare R20All-Ref` 或 `bash train.sh prepare D-Fixed`，重算起点和归一化统计，核对 [profiles.json](../profiles.json) 的摘要。`bash train.sh prepare` 默认选择 R20All-Ref。该步骤不启动模型训练。

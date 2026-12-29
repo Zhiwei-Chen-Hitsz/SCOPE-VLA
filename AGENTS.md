@@ -1,6 +1,6 @@
 # Piper Ball 项目约定
 
-当前默认范式为 N。可用对照为 D-Fixed、L-7D、R20All-Ref。以 [部署说明](ball/README.md) 和 [配置](ball/profiles.json) 为准。不自行恢复历史队列、旧服务或已停止的任务。
+训练和部署并列首选 **R20All-Ref** 与 **D-Fixed**，均使用固定 RTC 10/8。每次只选一套，省略模型名时默认 R20All-Ref。N 和 L-7D 为显式可选的动态 RTC 对照。以 [部署说明](ball/README.md) 和 [配置](ball/profiles.json) 为准。不自行恢复历史队列、旧服务或已停止的任务。
 
 ## 数据与仿真
 

@@ -13,6 +13,7 @@ import time
 import os
 
 import numpy as np
+from ball_profiles import add_model_argument
 from wire import GPU, PORT, HEADER, MODELS, greeting, readn, verify_chunk
 from devices import hardware, Cameras
 from wire import numbers
@@ -392,7 +393,7 @@ def guarded(arm, cam, net, stop, log, live, seconds, handoff="wait"):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("model", choices=MODELS, default="N", nargs="?")
+    add_model_argument(p)
     group = p.add_mutually_exclusive_group()
     group.add_argument("--execute", action="store_true", help="take control and move")
     group.add_argument("--check-io", action="store_true", help="read only, no model")

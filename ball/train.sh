@@ -5,19 +5,22 @@ cd "$(dirname "$(realpath "$0")")"
 root=$PWD
 if [[ -f .env ]]; then source .env; fi
 P=${BALL_PYTHON:-python3}
-name=${2:-N}
-case "$name" in N|D-Fixed|L-7D|R20All-Ref) ;; *) exit 2 ;; esac
-dataset=${BALL_DATASET:-"$root/data/baseline"}
 case "${1:-}" in
-    convert)
-        if [[ -z ${BALL_RAW:-} ]]; then
-            "$P" -B data/verify.py
-            BALL_RAW="$root/data/raw/2026-12-10"
-        fi
-        exec "$P" -B preprocess/convert.py --input "$BALL_RAW" --output "$dataset" "${@:3}" ;;
-    prepare|train) ;;
-    *) echo 'bash train.sh convert|prepare|train [N|D-Fixed|L-7D|R20All-Ref]' >&2; exit 2 ;;
+    convert|prepare|train) mode=$1; shift ;;
+    *) echo 'bash train.sh convert|prepare|train [model]' >&2; "$P" -B deploy/ball_profiles.py --help >&2; exit 2 ;;
 esac
+profile=()
+if [[ $# -gt 0 && $1 != -* ]]; then profile=("$1"); shift; fi
+name=$("$P" -B deploy/ball_profiles.py "${profile[@]}")
+dataset=${BALL_DATASET:-"$root/data/baseline"}
+if [[ $mode == convert ]]; then
+    if [[ -z ${BALL_RAW:-} ]]; then
+        "$P" -B data/verify.py
+        BALL_RAW="$root/data/raw/2026-12-10"
+    fi
+    exec "$P" -B preprocess/convert.py --input "$BALL_RAW" --output "$dataset" "$@"
+fi
+if (( $# )); then echo "unexpected argument for $mode: $1" >&2; exit 2; fi
 if [[ -f data.sha256 ]]; then (cd "$dataset" && sha256sum -c --quiet "$root/data.sha256"); fi
 mkdir -p work
 run=$(mktemp -d "$root/work/$name.XXXXXXXX")
@@ -32,7 +35,7 @@ echo "Run directory $PWD"
 expected=$("$P" -c 'import json,sys;print(json.load(open(sys.argv[1]))["stats_sha256"])' "$root/profiles.json")
 echo "$expected  $SIM_STATS" | sha256sum -c -
 sha256sum -c --quiet source.sha256
-if [[ $1 == prepare ]]; then exit; fi
+if [[ $mode == prepare ]]; then exit; fi
 base=${BALL_BASE:?set BALL_BASE to the base pi05 params directory}
 if [[ -f "$root/base.sha256" ]]; then (cd "$base" && sha256sum -c --quiet "$root/base.sha256"); fi
 nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | awk '$1>500{exit 1} END{if(NR!=8)exit 1}'

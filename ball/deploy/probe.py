@@ -2,6 +2,7 @@
 import argparse
 import time
 import numpy as np
+from ball_profiles import add_model_argument
 from client import Link
 from wire import MODELS, IMAGE, verify_chunk, numbers
 
@@ -46,5 +47,5 @@ def probe(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("model", nargs="?", choices=MODELS, default="N")
+    add_model_argument(parser)
     probe(parser.parse_args().model)

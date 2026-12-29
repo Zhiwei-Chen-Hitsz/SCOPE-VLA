@@ -1,10 +1,12 @@
 """No ROS, sockets, SDK, CAN or hardware."""
+import argparse
 import signal
 import threading
 import unittest
 import os
 import time
 import numpy as np
+from ball_profiles import PREFERRED, add_model_argument
 from client import Cancelled, Stop, guarded
 from test_control import Robot, Mock
 from devices import Arm
@@ -46,6 +48,18 @@ class Dynamic(unittest.TestCase):
         self.assertEqual(set(MODELS), {"N", "L-7D", "D-Fixed", "R20All-Ref"})
         self.assertEqual(len({greeting(k) for k in MODELS}), 4)
         self.assertEqual({k for k in MODELS if MODELS[k]["schedule"] == "dynamic"}, {"N","L-7D"})
+
+    def test_profile_selection(self):
+        parser = argparse.ArgumentParser()
+        add_model_argument(parser)
+        self.assertEqual(parser.parse_args([]).model, "R20All-Ref")
+        self.assertEqual(set(PREFERRED), {"R20All-Ref", "D-Fixed"})
+        for name, profile in MODELS.items():
+            self.assertEqual(parser.parse_args([name]).model, name)
+            if name in PREFERRED:
+                self.assertEqual((profile["schedule"], profile["replan"], profile["prefix"]),
+                                 ("fixed", 10, 8))
+                self.assertEqual(profile["pad_noise"], name == "R20All-Ref")
 
     def test_normal(self):
         self.play(Link(.03), False)

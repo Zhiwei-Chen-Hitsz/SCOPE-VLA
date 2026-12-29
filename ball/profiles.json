@@ -1,5 +1,6 @@
 {
-  "default": "N",
+  "preferred": ["R20All-Ref", "D-Fixed"],
+  "default": "R20All-Ref",
   "prompt": "Put the small ball on the green plate into the white bottle.",
   "stats_sha256": "01db3016bc2652863e76985c37bab033c0ec3f0662335029beb31e81f8ed4dc6",
   "models": {

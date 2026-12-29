@@ -4,14 +4,12 @@ import struct
 import numpy as np
 
 import os
-from pathlib import Path
+from ball_profiles import MODELS, SETTINGS
 
 GPU = os.environ.get("BALL_GPU", "")
 UPPER = os.environ.get("BALL_UPPER", "")
 PORT = int(os.environ.get("BALL_PORT", "10125"))
-SETTINGS = json.loads((Path(__file__).resolve().parents[1] / "profiles.json").read_text())
 PROMPT = SETTINGS["prompt"]
-MODELS = SETTINGS["models"]
 HEADER = struct.Struct("<II")
 IMAGE = (480, 640, 3)
 NPIX = 480 * 640 * 3
